@@ -32,6 +32,18 @@ function useRoute() {
   return [route, navigate];
 }
 
+
+// ─── MOBILE DETECTION ─────────────────────────────────────────────────────────
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 640);
+  useEffect(() => {
+    const handler = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', handler);
+    return () => window.removeEventListener('resize', handler);
+  }, []);
+  return isMobile;
+}
+
 // ─── SHARED COMPONENTS ────────────────────────────────────────────────────────
 function Tag({ children, color = C.amber }) {
   return (
@@ -68,6 +80,46 @@ const NAV_ITEMS = [
   { path: "/log", label: "My Log" },
 ];
 
+function NavInner({ route, navigate }) {
+  const isMobile = useIsMobile();
+  return (
+    <div style={{ maxWidth: 900, margin: "0 auto", padding: "14px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <button onClick={() => navigate("/")} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, padding: 0 }}>
+        <div style={{ width: 24, height: 24, border: `1.5px solid ${C.amber}`, display: "flex", alignItems: "center", justifyContent: "center", transform: "rotate(45deg)", flexShrink: 0 }}>
+          <span style={{ transform: "rotate(-45deg)", fontSize: 9, color: C.amber }}>✦</span>
+        </div>
+        <span style={{ fontSize: 11, letterSpacing: 4, color: C.text, fontFamily: "monospace", fontWeight: 600 }}>StringLab</span>
+        <span style={{ fontSize: 9, letterSpacing: 2, color: C.amber, border: `1px solid ${C.amberBorder}`, background: C.amberDim, padding: "2px 6px" }}>BETA</span>
+      </button>
+      {isMobile ? (
+        <button onClick={() => navigate("/quiz")} style={{ background: C.amber, color: "#000", border: "none", padding: "8px 14px", fontFamily: "monospace", fontSize: 9, letterSpacing: 1, fontWeight: 600, cursor: "pointer" }}>
+          FIND MY STRING →
+        </button>
+      ) : (
+        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          {NAV_ITEMS.slice(1, -1).map(item => (
+            <button key={item.path} onClick={() => navigate(item.path)}
+              style={{ background: "none", border: "none", cursor: "pointer", padding: "6px 12px", fontFamily: "monospace", fontSize: 10, letterSpacing: 1, color: route === item.path ? C.amber : C.sub, borderBottom: `2px solid ${route === item.path ? C.amber : "transparent"}`, transition: "all .12s" }}
+              onMouseEnter={e => { if (route !== item.path) e.currentTarget.style.color = C.text; }}
+              onMouseLeave={e => { if (route !== item.path) e.currentTarget.style.color = C.sub; }}>
+              {item.label}
+            </button>
+          ))}
+          <button onClick={() => navigate("/log")} style={{ background: route === "/log" ? C.amberDim : "transparent", border: `1px solid ${route === "/log" ? C.amberBorder : C.border}`, cursor: "pointer", padding: "6px 14px", fontFamily: "monospace", fontSize: 10, letterSpacing: 1, color: route === "/log" ? C.amber : C.sub, transition: "all .12s", marginLeft: 8 }}
+            onMouseEnter={e => { if (route !== "/log") { e.currentTarget.style.borderColor = C.borderHover; e.currentTarget.style.color = C.text; }}}
+            onMouseLeave={e => { if (route !== "/log") { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.color = C.sub; }}}>
+            MY LOG
+          </button>
+          <button onClick={() => navigate("/quiz")} style={{ background: C.amber, color: "#000", border: "none", padding: "8px 16px", fontFamily: "monospace", fontSize: 10, letterSpacing: 2, fontWeight: 600, cursor: "pointer", marginLeft: 8 }}
+            onMouseEnter={e => e.currentTarget.style.opacity = ".85"} onMouseLeave={e => e.currentTarget.style.opacity = "1"}>
+            FIND MY STRING →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Nav({ route, navigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
@@ -75,56 +127,7 @@ function Nav({ route, navigate }) {
       borderBottom: `1px solid ${C.border}`, position: "fixed", top: 0, left: 0, right: 0,
       background: `${C.bg}f0`, backdropFilter: "blur(12px)", zIndex: 200,
     }}>
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "14px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        {/* Logo */}
-        <button onClick={() => navigate("/")} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, padding: 0 }}>
-          <div style={{ width: 24, height: 24, border: `1.5px solid ${C.amber}`, display: "flex", alignItems: "center", justifyContent: "center", transform: "rotate(45deg)", flexShrink: 0 }}>
-            <span style={{ transform: "rotate(-45deg)", fontSize: 9, color: C.amber }}>✦</span>
-          </div>
-          <span style={{ fontSize: 11, letterSpacing: 4, color: C.text, fontFamily: "monospace", fontWeight: 600 }}>StringLab</span>
-          <span style={{ fontSize: 9, letterSpacing: 2, color: C.amber, border: `1px solid ${C.amberBorder}`, background: C.amberDim, padding: "2px 6px" }}>BETA</span>
-        </button>
-
-        {/* Desktop nav */}
-        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          {NAV_ITEMS.slice(1, -1).map(item => (
-            <button key={item.path} onClick={() => navigate(item.path)}
-              style={{
-                background: "none", border: "none", cursor: "pointer",
-                padding: "6px 12px", fontFamily: "monospace", fontSize: 10, letterSpacing: 1,
-                color: route === item.path ? C.amber : C.sub,
-                borderBottom: `2px solid ${route === item.path ? C.amber : "transparent"}`,
-                transition: "all .12s",
-              }}
-              onMouseEnter={e => { if (route !== item.path) e.currentTarget.style.color = C.text; }}
-              onMouseLeave={e => { if (route !== item.path) e.currentTarget.style.color = C.sub; }}>
-              {item.label}
-            </button>
-          ))}
-          <button onClick={() => navigate("/log")}
-            style={{
-              background: route === "/log" ? C.amberDim : "transparent",
-              border: `1px solid ${route === "/log" ? C.amberBorder : C.border}`,
-              cursor: "pointer", padding: "6px 14px",
-              fontFamily: "monospace", fontSize: 10, letterSpacing: 1,
-              color: route === "/log" ? C.amber : C.sub, transition: "all .12s", marginLeft: 8,
-            }}
-            onMouseEnter={e => { if (route !== "/log") { e.currentTarget.style.borderColor = C.borderHover; e.currentTarget.style.color = C.text; }}}
-            onMouseLeave={e => { if (route !== "/log") { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.color = C.sub; }}}>
-            MY LOG
-          </button>
-          <button onClick={() => navigate("/quiz")}
-            style={{
-              background: C.amber, color: "#000", border: "none",
-              padding: "8px 16px", fontFamily: "monospace", fontSize: 10,
-              letterSpacing: 2, fontWeight: 600, cursor: "pointer", marginLeft: 8,
-            }}
-            onMouseEnter={e => e.currentTarget.style.opacity = ".85"}
-            onMouseLeave={e => e.currentTarget.style.opacity = "1"}>
-            FIND MY STRING →
-          </button>
-        </div>
-      </div>
+      <NavInner route={route} navigate={navigate} />
     </nav>
   );
 }
@@ -1245,14 +1248,15 @@ function LandingScreen({ navigate }) {
   const annualDIY = roiRestrings * 8 + 280 / 12;
   const savings = Math.round(annualShop - annualDIY);
 
-  const sec = { maxWidth: 900, margin: "0 auto", padding: "80px 24px" };
-  const secNarrow = { maxWidth: 720, margin: "0 auto", padding: "80px 24px" };
+  const isMobile = useIsMobile();
+  const sec = { maxWidth: 900, margin: "0 auto", padding: isMobile ? "48px 18px" : "80px 24px" };
+  const secNarrow = { maxWidth: 720, margin: "0 auto", padding: isMobile ? "48px 18px" : "80px 24px" };
 
   return (
     <div style={{ paddingTop: 56 }}>
       {/* Hero */}
       <section style={sec}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "center" }}>
+        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? 32 : 60, alignItems: "center" }}>
           <div>
             <FadeIn>
               <div style={{ fontSize: 10, letterSpacing: 3, color: C.amber, marginBottom: 16 }}>// STRING RECOMMENDATION ENGINE</div>
@@ -1299,7 +1303,7 @@ function LandingScreen({ navigate }) {
           </FadeIn>
         </div>
         <FadeIn delay={0.25}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 1, background: C.border, border: `1px solid ${C.border}`, marginTop: 60 }}>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "repeat(2,1fr)" : "repeat(4,1fr)", gap: 1, background: C.border, border: `1px solid ${C.border}`, marginTop: 60 }}>
             {[["778","STRING PROFILES"],["39","UNDERDOG PICKS"],["27","HYBRID PAIRINGS"],["FREE","NO SIGNUP"]].map(([v,l])=>(
               <div key={l} style={{ background: C.card, padding: "20px 16px", textAlign: "center" }}>
                 <div style={{ fontSize: 26, fontWeight: 600, color: C.amber, fontFamily: "monospace" }}>{v}</div>
@@ -1315,7 +1319,7 @@ function LandingScreen({ navigate }) {
         <div style={secNarrow}>
           <FadeIn><SectionLabel>HOW IT WORKS</SectionLabel>
           <h2 style={{ fontFamily: "'IBM Plex Serif', serif", fontSize: "clamp(22px,4vw,34px)", fontWeight: 300, margin: "0 0 48px", letterSpacing: "-0.5px" }}>A quiz that adapts to <em style={{ color: C.amber }}>your level of play.</em></h2></FadeIn>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 1, background: C.border, marginBottom: 32 }}>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3,1fr)", gap: 1, background: C.border, marginBottom: 32 }}>
             {[{n:"01",t:"Tell us your game",b:"Level, style, swing speed, budget, arm health. Beginners get 4 questions. Advanced players up to 9.",col:C.amber},{n:"02",t:"Score 778 strings",b:"Every string scored against your exact profile. Budget tier, ERT stiffness, spin potential, arm safety.",col:C.cyan},{n:"03",t:"Get a real recommendation",b:"Top 5 ranked, an underdog value pick, hybrid setups — with reasons for each. Not a generic list.",col:C.violet}].map((s,i)=>(
               <FadeIn key={s.n} delay={i*0.1}><div style={{ background:C.card, padding:"28px 24px", height:"100%", boxSizing:"border-box" }}><div style={{ fontSize:32, fontWeight:300, color:s.col, fontFamily:"monospace", marginBottom:14, opacity:0.6 }}>{s.n}</div><div style={{ fontSize:14, fontWeight:600, marginBottom:8 }}>{s.t}</div><div style={{ fontSize:11, color:C.sub, lineHeight:1.7, fontFamily:"sans-serif" }}>{s.b}</div></div></FadeIn>
             ))}
@@ -1323,7 +1327,7 @@ function LandingScreen({ navigate }) {
           <FadeIn delay={0.2}>
             <div style={{ border:`1px solid ${C.border}`, background:C.card, padding:"18px 22px" }}>
               <div style={{ fontSize:9, letterSpacing:2, color:C.sub, marginBottom:14 }}>ADAPTIVE QUESTION FLOW</div>
-              <div style={{ display:"flex" }}>
+              <div style={{ display:"flex", flexDirection: isMobile ? "column" : "row" }}>
                 {[{l:"BEGINNER",q:"4 questions",col:C.green,note:"Budget → Arm → Done"},{l:"INTERMEDIATE",q:"6 questions",col:C.cyan,note:"+ Style, Swing, Freq"},{l:"ADVANCED",q:"Up to 9",col:C.violet,note:"+ Pattern, ERT, Spin"}].map((t,i)=>(
                   <div key={t.l} style={{ flex:1, borderLeft:i===0?"none":`1px solid ${C.border}`, padding:"12px 14px" }}>
                     <Tag color={t.col}>{t.l}</Tag>
@@ -1341,11 +1345,11 @@ function LandingScreen({ navigate }) {
       <section style={{ borderTop:`1px solid ${C.border}` }}>
         <div style={sec}>
           <FadeIn><SectionLabel>UNDERDOG SPOTLIGHT</SectionLabel>
-          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:40, marginBottom:36 }}>
+          <div style={{ display:"grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? 16 : 40, marginBottom:36 }}>
             <h2 style={{ fontFamily:"'IBM Plex Serif', serif", fontSize:"clamp(20px,3.5vw,30px)", fontWeight:300, margin:0, letterSpacing:"-0.5px", lineHeight:1.3 }}>What experienced players <em style={{ color:C.amber }}>have figured out.</em></h2>
             <p style={{ fontSize:12, color:C.sub, lineHeight:1.9, margin:0, fontFamily:"sans-serif" }}>Most sites surface the same five brands every time. StringLab runs a separate value-scoring algorithm — performance divided by price — to surface what the community of self-taught stringers and forum regulars already knows.</p>
           </div></FadeIn>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:1, background:C.border }}>
+          <div style={{ display:"grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(2,1fr)", gap:1, background:C.border }}>
             {UNDERDOG_STRINGS_LANDING.map((str,i)=>(
               <FadeIn key={str.name} delay={i*0.08}>
                 <div style={{ background:C.card, padding:"22px 22px", borderTop:`2px solid ${str.tagColor}33` }}
@@ -1367,7 +1371,7 @@ function LandingScreen({ navigate }) {
         <div style={secNarrow}>
           <FadeIn>
             <SectionLabel>ROI CALCULATOR</SectionLabel>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:48, alignItems:"center" }}>
+            <div style={{ display:"grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? 28 : 48, alignItems:"center" }}>
               <div>
                 <h2 style={{ fontFamily:"'IBM Plex Serif', serif", fontSize:"clamp(20px,3.5vw,30px)", fontWeight:300, margin:"0 0 14px", letterSpacing:"-0.5px", lineHeight:1.3 }}>Is buying a stringer <em style={{ color:C.amber }}>worth it for you?</em></h2>
                 <p style={{ fontSize:12, color:C.sub, lineHeight:1.9, fontFamily:"sans-serif", margin:"0 0 22px" }}>The break-even on a home stringer is often under 12 months. The calculator models sets vs reels, machine depreciation, and your exact restring frequency.</p>
@@ -1403,7 +1407,7 @@ function LandingScreen({ navigate }) {
         <div style={sec}>
           <FadeIn><SectionLabel>FROM THE COMMUNITY</SectionLabel>
           <h2 style={{ fontFamily:"'IBM Plex Serif', serif", fontSize:"clamp(20px,3.5vw,30px)", fontWeight:300, margin:"0 0 36px" }}>Players finding their string.</h2></FadeIn>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:1, background:C.border }}>
+          <div style={{ display:"grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3,1fr)", gap:1, background:C.border }}>
             {[
               {q:"Finally found a string that doesn't wreck my arm. The arm filter actually works.",h:"r/tennis",l:"Intermediate"},
               {q:"Recommended Kirschbaum Max Power. Never heard of it. Better than the Solinco I was paying double for.",h:"r/tennis",l:"Advanced"},
@@ -1433,7 +1437,7 @@ function LandingScreen({ navigate }) {
           <FadeIn>
             <div style={{ border:`1px solid ${C.amberBorder}`, background:C.amberDim, padding:"44px 40px", position:"relative", overflow:"hidden" }}>
               <div style={{ position:"absolute", top:0, left:0, right:0, height:2, background:`linear-gradient(90deg, ${C.amber}, transparent)` }} />
-              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:40, alignItems:"start" }}>
+              <div style={{ display:"grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? 24 : 40, alignItems:"start" }}>
                 <div>
                   <SectionLabel>STRING LOG</SectionLabel>
                   <h2 style={{ fontFamily:"'IBM Plex Serif', serif", fontSize:"clamp(20px,3vw,26px)", fontWeight:300, margin:"0 0 12px", letterSpacing:"-0.5px", lineHeight:1.3 }}>Remember every string <em style={{ color:C.amber }}>you've ever played.</em></h2>
@@ -1490,7 +1494,7 @@ function LandingScreen({ navigate }) {
 
       {/* Footer */}
       <footer style={{ borderTop:`1px solid ${C.border}` }}>
-        <div style={{ maxWidth:900, margin:"0 auto", padding:"28px 24px", display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:16 }}>
+        <div style={{ maxWidth:900, margin:"0 auto", padding:"28px 18px", display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:16 }}>
           <div style={{ display:"flex", alignItems:"center", gap:8 }}>
             <div style={{ width:18, height:18, border:`1px solid ${C.amber}`, display:"flex", alignItems:"center", justifyContent:"center", transform:"rotate(45deg)" }}>
               <span style={{ transform:"rotate(-45deg)", fontSize:8, color:C.amber }}>✦</span>
