@@ -1402,35 +1402,6 @@ function LandingScreen({ navigate }) {
         </div>
       </section>
 
-      {/* Social proof */}
-      <section style={{ borderTop:`1px solid ${C.border}` }}>
-        <div style={sec}>
-          <FadeIn><SectionLabel>FROM THE COMMUNITY</SectionLabel>
-          <h2 style={{ fontFamily:"'IBM Plex Serif', serif", fontSize:"clamp(20px,3.5vw,30px)", fontWeight:300, margin:"0 0 36px" }}>Players finding their string.</h2></FadeIn>
-          <div style={{ display:"grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3,1fr)", gap:1, background:C.border }}>
-            {[
-              {q:"Finally found a string that doesn't wreck my arm. The arm filter actually works.",h:"r/tennis",l:"Intermediate"},
-              {q:"Recommended Kirschbaum Max Power. Never heard of it. Better than the Solinco I was paying double for.",h:"r/tennis",l:"Advanced"},
-              {q:"The ROI calculator convinced me to buy a stringer. Break-even in 11 months.",h:"r/tennis",l:"Club player"},
-              {q:"Gosen OG Sheep Micro for $6 a set. I've been paying $16 for three years.",h:"r/tennis",l:"Beginner"},
-              {q:"Hybrid section is the only place I've seen this explained clearly for non-tour players.",h:"r/tennis",l:"4.5 player"},
-              {q:"The branching questions are smart. Didn't ask me about string pattern when I said beginner.",h:"r/tennis",l:"Beginner"},
-            ].map((p,i)=>(
-              <FadeIn key={i} delay={i*0.07}>
-                <div style={{ background:C.card, padding:"20px 20px", height:"100%", boxSizing:"border-box" }}>
-                  <div style={{ fontSize:24, color:C.amber, fontFamily:"serif", lineHeight:1, marginBottom:8, opacity:0.4 }}>"</div>
-                  <p style={{ fontSize:12, color:C.text, lineHeight:1.75, margin:"0 0 14px", fontFamily:"sans-serif" }}>{p.q}</p>
-                  <div style={{ display:"flex", justifyContent:"space-between" }}>
-                    <span style={{ fontSize:9, color:C.sub, letterSpacing:1 }}>{p.h}</span>
-                    <Tag color={C.muted.replace("#333","#555")}>{p.l}</Tag>
-                  </div>
-                </div>
-              </FadeIn>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* String log CTA */}
       <section style={{ borderTop:`1px solid ${C.border}` }}>
         <div style={secNarrow}>
