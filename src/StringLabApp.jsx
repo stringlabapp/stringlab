@@ -6,6 +6,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 
+import { Analytics } from "@vercel/analytics/react";
 // ─── DESIGN TOKENS ────────────────────────────────────────────────────────────
 const C = {
   bg: "#0b0b0b", card: "#131313", cardHover: "#161616",
@@ -1505,6 +1506,7 @@ export default function StringLabApp() {
           </div>
         )}
       </div>
+      <Analytics />
     </div>
   );
 }
